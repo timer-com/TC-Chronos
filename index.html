@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Лаборатория «Хронос» & Закулисье: Полный Комплекс</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{overflow:hidden;background:#040507;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#e2e8f0}
+#c{position:relative;width:100vw;height:100vh}
+canvas{display:block;width:100%;height:100%}
+#grain{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.09;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:g .28s steps(4) infinite}
+#scan{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.26) 3px 4px)}
+@keyframes g{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-4%)}75%{transform:translate(-2%,-2%)}100%{transform:translate(4%,2%)}}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle,transparent 32%,rgba(0,0,0,.95) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+#scare{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(130,0,15,.3);transition:opacity .08s}
+#scare svg{width:280px;height:280px;filter:drop-shadow(0 0 26px #ff002b)}
+#dot{position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;background:rgba(102,252,241,.75);transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+#ui{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px;z-index:4}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.panel{background:rgba(8,11,16,.88);backdrop-filter:blur(8px);border:1px solid rgba(102,252,241,.28);border-radius:11px;box-shadow:0 4px 20px rgba(0,0,0,.85);padding:8px 12px}
+.quests{min-width:255px;max-width:325px;font-size:12px}
+.q-title{color:#66fcf1;font-weight:700;font-size:11.5px;text-transform:uppercase;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.qi{display:flex;align-items:center;gap:6px;margin-bottom:3px;color:#cbd5e1;line-height:1.25}
+.qi.done{color:#52b788;text-decoration:line-through;opacity:.75}
+.qi span.chk{font-weight:700;color:#ffd166}.qi.done span.chk{color:#52b788}
+.mid-hud{display:flex;flex-direction:column;gap:5px;align-items:center}
+.bars{display:flex;gap:8px;width:270px;max-width:48vw}
+.bar-box{flex:1;text-align:center}
+.b-hd{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:600}
+.b-bg{width:100%;height:6px;background:#131822;border-radius:4px;overflow:hidden}
+.b-fill{width:100%;height:100%;transition:width .15s}
+#san-fill{background:linear-gradient(90deg,#0096c7,#66fcf1)}
+#san-fill.low{background:linear-gradient(90deg,#9b0000,#ff4d6d);box-shadow:0 0 10px #ff4d6d}
+#bat-fill{background:linear-gradient(90deg,#e09f3e,#ffd166)}
+.inv{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:#cbd5e1;background:rgba(8,11,16,.85);padding:4px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.12)}
+.inv b{color:#ffd166}
+.right-hud{display:flex;gap:7px;align-items:flex-start}
+.radar-box{padding:5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#radar{width:86px;height:86px;border-radius:50%;background:#05070a;border:1px solid rgba(102,252,241,.3)}
+.btns{pointer-events:auto;display:flex;flex-direction:column;gap:5px}
+.btn{background:linear-gradient(135deg,#131b26,#070a0f);color:#66fcf1;border:1px solid #45a29e;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{background:#45a29e;color:#05070a}
+.btn.gold{border-color:#ffd166;color:#ffd166}.btn.gold:hover{background:#ffd166;color:#080a0f}
+.btn.adm{border-color:#c77dff;color:#e0aaff}.btn.adm:hover{background:#9d4edd;color:#fff}
+#adm-bar{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(36,12,56,.92);border:1px solid #c77dff;padding:6px 10px;border-radius:11px;box-shadow:0 0 18px rgba(157,78,221,.45)}
+#prompt{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);background:rgba(6,10,16,.92);border:1px solid #ffd166;color:#ffd166;padding:6px 15px;border-radius:20px;font-size:12.5px;font-weight:700;box-shadow:0 0 15px rgba(255,209,102,.35);pointer-events:auto;cursor:pointer}
+#m-warn{position:absolute;top:118px;left:50%;transform:translateX(-50%);background:rgba(150,0,20,.9);border:1px solid #ff4d6d;color:#fff;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;animation:pw .6s infinite alternate}
+@keyframes pw{from{opacity:.7;transform:translateX(-50%) scale(.98)}to{opacity:1;transform:translateX(-50%) scale(1.03)}}
+#banner{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);background:rgba(6,9,14,.92);border:1px solid rgba(102,252,241,.38);color:#e2e8f0;padding:6px 15px;border-radius:14px;font-size:12px;font-weight:600;max-width:92vw;text-align:center}
+.modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(7,10,15,.97);border:2px solid #45a29e;border-radius:15px;padding:16px;text-align:center;max-width:95%;width:540px;pointer-events:auto;box-shadow:0 15px 50px #000;z-index:12}
+#vhs-modal{border-color:#4cc9f0;width:560px}
+#vhs-cv{width:100%;height:250px;background:#020406;border:2px solid #2b4c5e;border-radius:8px;margin:8px 0;display:block}
+#vhs-sub{background:rgba(10,18,28,.95);border-left:3px solid #4cc9f0;padding:8px 11px;text-align:left;font-size:12.5px;line-height:1.4;color:#e0f2fe;margin-bottom:10px;min-height:54px}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;text-align:left}
+.lab-card{background:rgba(16,24,36,.9);border:1px solid rgba(102,252,241,.25);border-radius:9px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.lab-card h4{color:#66fcf1;font-size:12.5px}.lab-card p{font-size:11px;color:#94a3b8;line-height:1.3}
+.prog-bar{width:100%;height:5px;background:#0b1018;border-radius:3px;overflow:hidden;margin-top:3px}
+.prog-fill{height:100%;width:0%;background:#ffd166;transition:width .1s linear}
+.modal h2{color:#66fcf1;margin-bottom:6px;font-size:19px}
+.rules{text-align:left;background:rgba(15,22,33,.85);border-radius:10px;padding:9px 12px;margin:8px 0 12px;font-size:12px;color:#cbd5e1;line-height:1.42}
+.code-in{background:#0b1018;border:1px solid #c77dff;color:#e0aaff;padding:7px 12px;border-radius:8px;font-size:13px;outline:none;text-align:center;letter-spacing:1.5px;font-weight:700}
+.hid{display:none!important}
+#mob{display:none;pointer-events:auto;justify-content:space-between;align-items:flex-end;width:100%;padding-bottom:4px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px}
+.tb{background:rgba(15,22,33,.85);border:1px solid rgba(102,252,241,.35);border-radius:10px;color:#66fcf1;font-size:16px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.hint{text-align:center;color:rgba(180,195,210,.7);font-size:11px;background:rgba(6,9,14,.75);padding:4px 12px;border-radius:16px;align-self:center}
+@media(max-width:860px){#mob{display:flex}.dh{display:none}#banner{bottom:106px;font-size:11px}.lab-grid{grid-template-columns:1fr}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="c">
+<div id="grain"></div><div id="scan"></div><div id="vig"></div><div id="dot"></div><div id="flash"></div>
+<div id="scare"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="28" ry="42" fill="#050507" stroke="#ff002b" stroke-width="1.5"/><circle cx="38" cy="40" r="4.5" fill="#fff"/><circle cx="62" cy="40" r="4.5" fill="#fff"/><path d="M35 66 Q50 82 65 66" stroke="#fff" stroke-width="3" fill="none"/></svg></div>
+
+<div id="ui">
+<div class="top">
+<div class="panel quests">
+<div class="q-title"><span>ПРОТОКОЛ «ХРОНОС»</span><span id="zone-lbl" style="color:#ffd166">ЛАБОРАТОРИЯ</span></div>
+<div id="q-list"></div>
+</div>
+
+<div class="mid-hud">
+<div class="panel bars">
+<div class="bar-box"><div class="b-hd"><span>РАССУДОК</span><span id="san-val">100%</span></div><div class="b-bg"><div id="san-fill" class="b-fill"></div></div></div>
+<div class="bar-box"><div class="b-hd"><span>ФОНАРЬ</span><span id="bat-val">100%</span></div><div class="b-bg"><div id="bat-fill" class="b-fill"></div></div></div>
+</div>
+<div class="inv">
+<span>Образцы:<b id="i-smp">0</b></span>
+<span>Реагенты:<b id="i-reg">1</b></span>
+<span>Батареи:<b id="i-bat">1</b></span>
+<span>Металл:<b id="i-met">0</b></span>
+<span>Ключ:<b id="i-key">Нет</b></span>
+<span>VHS:<b id="i-vhs">0/4</b></span>
+</div>
+<div id="adm-bar" class="hid">
+<span style="color:#e0aaff;font-weight:700;font-size:11.5px;align-self:center">★ ADMIN:</span>
+<button class="btn adm" id="a-fly">Полёт/Noclip: ВКЛ</button>
+<button class="btn adm" id="a-tp">ТП все вещи к себе</button>
+<button class="btn adm" id="a-off">Обычный режим</button>
+</div>
+</div>
+
+<div class="right-hud">
+<div class="panel radar-box"><canvas id="radar" width="86" height="86"></canvas><span style="font-size:8.5px;color:#94a3b8">ДЕТЕКТОР СУЩНОСТЕЙ</span></div>
+<div class="btns">
+<button class="btn gold" id="b-vhs">▶ 3D Видео [V]</button>
+<button class="btn" id="b-fl">Фонарь [F] / Заряд [R]</button>
+<button class="btn" id="b-imp">ЭМИ-Импульс [Q]</button>
+<button class="btn adm" id="b-adm">Код доступа</button>
+<button class="btn" id="b-rst">Заново</button>
+</div>
+</div>
+</div>
+
+<div id="prompt" class="hid">[E] Взаимодействовать</div>
+<div id="m-warn" class="hid">ОПАСНОСТЬ! СУЩНОСТЬ РЯДОМ!</div>
+<div id="banner">Исследуйте Лабораторию, Медблок, Склад и сектора Закулисья!</div>
+<div class="hint dh">WASD — движение • E — действие • F — фонарь • R — батарея • Q — ЭМИ • V — 3D-кассета • Пробел/Shift — высота (в Админ-полёте)</div>
+
+<div id="mob">
+<div class="pad"><div></div><button class="tb" id="tu">▲</button><div></div><button class="tb" id="tlb">◀</button><button class="tb" id="td">▼</button><button class="tb" id="tr">▶</button></div>
+<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
+<button class="btn" id="m-act">[E] Действ.</button>
+<button class="btn" id="m-imp">[Q] ЭМИ</button>
+<button class="btn gold" id="m-vhs">▶ VHS</button>
+</div>
+</div>
+</div>
+
+<!-- Терминал Лаборатории -->
+<div id="lab-modal" class="modal hid">
+<h2>РАБОЧАЯ СТАНЦИЯ ЛАБОРАТОРИИ «ХРОНОС»</h2>
+<div class="lab-grid">
+<div class="lab-card">
+<div><h4>1. Синтез Миндальной воды</h4><p>Переработка реагента (+55% Рассудка). Реагентов: <b id="l-reg" style="color:#ffd166">1</b></p></div>
+<div><button class="btn" id="act-brew" style="width:100%">Синтезировать и выпить</button><div class="prog-bar"><div class="prog-fill" id="pb-brew"></div></div></div>
+</div>
+<div class="lab-card">
+<div><h4>2. Спектрометр аномалий</h4><p>Анализ кристаллов (нужно 3 шт.). В наличии: <b id="l-smp" style="color:#ffd166">0</b> | Изучено: <b id="l-anl" style="color:#52b788">0/3</b></p></div>
+<div><button class="btn" id="act-scan" style="width:100%">Изучить образец</button><div class="prog-bar"><div class="prog-fill" id="pb-scan"></div></div></div>
+</div>
+<div class="lab-card">
+<div><h4>3. Сборка ЭМИ-Отпугивателя [Q]</h4><p>Оглушает монстров в радиусе 14м. Требуется: 2 Металла (есть: <b id="l-met" style="color:#ffd166">0</b>)</p></div>
+<div><button class="btn" id="act-emp" style="width:100%">Скрафтить заряд ЭМИ</button></div>
+</div>
+<div class="lab-card">
+<div><h4>4. Стабилизатор Разлома</h4><p>Нужно: 3 щитка, 3 образца, 4 кассеты и Ключ-карта из Склада.</p></div>
+<div><button class="btn" id="act-stab" style="width:100%;border-color:#52b788;color:#52b788">Закрыть Разлом</button></div>
+</div>
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn gold" id="act-vhs" style="flex:1">▶ 3D-плеер кассет [V]</button>
+<button class="btn" id="lab-close" style="flex:1">Закрыть терминал</button>
+</div>
+</div>
+
+<!-- 3D-плеер VHS-видеозаписей -->
+<div id="vhs-modal" class="modal hid">
+<div style="display:flex;justify-content:space-between;align-items:center;color:#4cc9f0;font-weight:700;font-size:13px">
+<span id="vhs-title">CCTV-01: АРХИВ</span><span style="color:#ff4d6d">● REC [3D FEED]</span>
+</div>
+<canvas id="vhs-cv" width="520" height="250"></canvas>
+<div id="vhs-sub"></div>
+<button class="btn gold" id="vhs-close" style="width:100%">Остановить воспроизведение</button>
+</div>
+
+<!-- Окно ввода секретного кода Админ-режима -->
+<div id="adm-modal" class="modal hid" style="width:380px;border-color:#c77dff">
+<h2 style="color:#e0aaff">ДОСТУП АДМИНИСТРАТОРА</h2>
+<p style="font-size:12px;color:#cbd5e1;margin-bottom:10px">Введите секретный код протокола для активации режима Бога, полёта сквозь стены и телепортации ресурсов.</p>
+<input id="adm-inp" class="code-in" type="password" placeholder="СЕКРЕТНЫЙ КОД" maxlength="16">
+<div style="display:flex;gap:8px;margin-top:12px">
+<button class="btn adm" id="adm-ok" style="flex:1">Активировать</button>
+<button class="btn" id="adm-cancel" style="flex:1">Отмена</button>
+</div>
+</div>
+
+<!-- Стартовый / Финальный экран -->
+<div id="ov" class="modal">
+<h2 id="mt">Лаборатория «Хронос» & Закулисье</h2>
+<p id="md" style="font-size:12.5px;color:#cbd5e1;line-height:1.4">Комплекс разорван аномалией на 5 уникальных зон. Соберите ресурсы, переживите встречу с тремя видами сущностей и закройте Разлом!</p>
+<div class="rules">
+• <b style="color:#66fcf1">5 Уникальных зон:</b> <b>Лаборатория</b>, <b>Медблок</b> (зелёный кафель), <b>Склад</b> (ржавый металл и ящики), <b>Жёлтое Закулисье</b> и <b>Бассейны (Poolrooms)</b>.<br>
+• <b style="color:#ff4d6d">3 Вида Монстров:</b> <b>Бактерия</b> (идёт по лабиринту), <b>Улыбающийся</b> (боится луча фонаря <b>[F]</b>) и <b>Кожекрад</b>.<br>
+• <b style="color:#ffd166">Предметы и Крафт:</b> <b>Батареи [R]</b>, <b>Металлолом</b> для <b>ЭМИ [Q]</b>, <b>Ключ-карта</b>, <b>Реагенты</b> и <b>4 VHS-кассеты [V]</b>.<br>
+• <b style="color:#e0aaff">Секретный Админ-режим:</b> Нажмите <b>«Код доступа»</b> и введите <b style="color:#e0aaff">CHRONOS777</b> для бессмертия, полёта и телепортации вещей!
+</div>
+<button class="btn" id="b-go" style="font-size:14px;padding:9px 22px">Начать смену</button>
+</div>
+</div>
+
+<script>
+const CS=4.2,WH=3.7,SPD=6.4,ADMIN_CODE='CHRONOS777';
+const MAP=[
+"11111111111111111",
+"34441222222216665",
+"34442222222226665",
+"34441222222216665",
+"33131111211115155",
+"70000070007000007",
+"70777070707077707",
+"70700000700000707",
+"70707777777770707",
+"70007000000070007",
+"77707088988070777",
+"70000089998000007",
+"70777089898077707",
+"70700099999000707",
+"70707788988770707",
+"70000000000000007",
+"77777777777777777"
+];
+
+const TAPES=[
+    {x:1,z:7,title:"CCTV-01: ПРОРЫВ В ЗАЛЕ РАЗЛОМА",subs:[
+        "[00:00] Камера Лаборатории: генератор «Хронос» разрывает пространство между мирами.",
+        "[00:04] Повреждены 3 силовых щитка в комплексе. Ищите реагенты и батареи для фонаря!",
+        "[00:08] Следующая кассета #2 выброшена в Восточное крыло Закулисья (15, 7)."
+    ]},
+    {x:15,z:7,title:"CCTV-02: ОХОТНИКИ ИЗ ПУСТОТЫ",subs:[
+        "[00:00] ВНИМАНИЕ: Зафиксированы 3 вида сущностей! «Бактерия» выслеживает по коридорам...",
+        "[00:04] В тёмном секторе Бассейнов обитает «Улыбающийся» — светите на него фонарём [F], чтобы отпугнуть!",
+        "[00:08] Соберите металлолом на Складе для ЭМИ-импульса [Q]. Кассета #3 в Бассейнах (8, 13)."
+    ]},
+    {x:8,z:13,title:"CCTV-03: СЕКТОР БАССЕЙНОВ & КЛЮЧ",subs:[
+        "[00:00] Затопленный уровень (Poolrooms): влажность и темнота быстро истощают рассудок.",
+        "[00:04] Начальник охраны оставил красную Ключ-карту в ящике на Складе (15, 2)!",
+        "[00:08] Последняя кассета #4 находится в дальнем Южном коридоре (15, 15)."
+    ]},
+    {x:15,z:15,title:"CCTV-04: ФИНАЛЬНЫЙ ПРОТОКОЛ",subs:[
+        "[00:00] Все 4 ключа дешифрованы! Стабилизатор Разлома готов к запуску.",
+        "[00:04] Вернитесь в Лабораторию (8, 2) с Ключ-картой, 3 изученными образцами и 3 починенными щитками.",
+        "[00:08] Закройте Разлом на Терминале и бегите к зелёному Гермошлюзу выхода (11, 1)!"
+    ]}
+];
+
+let scene,cam,ren,spotLight,tapeMesh,exitDoor,riftCore;
+let items=[],relays=[],crates=[],flickers=[],monsters=[];
+let pos=new THREE.Vector3(8*CS,1.65,2*CS),yaw=Math.PI,pit=0,act=0,paused=0;
+let flOn=1,battery=100,sanity=100,shake=0,musicTmr=0,noteIdx=0;
+let inv={smp:0,reg:1,bat:1,met:0,key:false,vhs:0,emp:0},analyzed=0,relaysFixed=0,riftClosed=false,nearObj=null,busyTask=false;
+let adminMode=false,adminFly=true;
+const keys={w:0,s:0,a:0,d:0,up:0,dn:0};let drag=0,pm={x:0,y:0},ac;
+let vhsScene,vhsCam,vhsRen,vhsAnimId=null,vhsFrame=0,vhsActors={};
+
+function initAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,t,d,v=.08,endM=1){
+    try{initAudio();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,ac.currentTime);
+    if(endM!==1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*endM),ac.currentTime+d);
+    g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0008,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function playAmbience(){
+    if(!ac||!act||paused)return;
+    const notes=[49,55,58.27,46.25,73.42];
+    tone(notes[noteIdx++%notes.length],'sawtooth',2.3,.025,.96);
+    if(!adminMode&&monsters.some(m=>pos.distanceTo(m.g.position)<14))tone(42,'sine',.3,.12,.45);
+}
+
+function makeTex(bg,pat,mode){
+    const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+    x.fillStyle=bg;x.fillRect(0,0,128,128);
+    if(mode==='stripe'){x.fillStyle=pat;for(let i=0;i<128;i+=16)x.fillRect(i,0,3,128)}
+    if(mode==='tile'){x.strokeStyle=pat;x.lineWidth=2;for(let i=0;i<=128;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.moveTo(0,i);x.lineTo(128,i);x.stroke()}}
+    if(mode==='rust'){x.fillStyle=pat;for(let i=0;i<18;i++)x.fillRect(Math.random()*110,Math.random()*110,12+Math.random()*25,6+Math.random()*15)}
+    for(let i=0;i<850;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*.22})`;x.fillRect(Math.random()*128,Math.random()*128,2,2)}
+    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+
+function buildMonsterMesh(type){
+    const g=new THREE.Group();
+    if(type==='bacteria'){
+        const m=new THREE.MeshBasicMaterial({color:0x030305});
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(.17,.27,2.5,7),m);t.position.y=1.45;g.add(t);
+        const h=new THREE.Mesh(new THREE.OctahedronGeometry(.29,1),m);h.position.y=2.8;g.add(h);
+        [-.1,.1].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color:0xffffff}));e.position.set(x,2.84,.22);g.add(e)});
+        [-.5,.5].forEach((x,i)=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.035,.018,2.2,5),m);a.position.set(x,1.55,.2);a.rotation.z=i?-.22:.22;a.rotation.x=.45;g.add(a)});
+        g.add(new THREE.PointLight(0xff002b,2.4,11));
+    }else if(type==='smiler'){
+        [-.14,.14].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.06,6,6),new THREE.MeshBasicMaterial({color:0xffffff}));e.position.set(x,1.85,.1);g.add(e)});
+        const sm=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,6,12,Math.PI),new THREE.MeshBasicMaterial({color:0xffffff}));
+        sm.position.set(0,1.65,.1);sm.rotation.z=Math.PI;g.add(sm);
+        g.add(new THREE.PointLight(0x4cc9f0,1.6,8));
+    }else{
+        const m=new THREE.MeshStandardMaterial({color:0xcbd5e1,roughness:.6});
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,2.1,8),m);t.position.y=1.25;g.add(t);
+        const h=new THREE.Mesh(new THREE.SphereGeometry(.26,8,8),m);h.position.y=2.45;g.add(h);
+        const mo=new THREE.Mesh(new THREE.BoxGeometry(.18,.24,.08),new THREE.MeshBasicMaterial({color:0x9b0000}));mo.position.set(0,2.38,.22);g.add(mo);
+        g.add(new THREE.PointLight(0xff4d6d,2,10));
+    }
+    return g;
+}
+
+function init(){
+    scene=new THREE.Scene();scene.background=new THREE.Color(0x090b0d);scene.fog=new THREE.FogExp2(0x090b0d,.054);
+    cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,65);
+    ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+    document.getElementById('c').insertBefore(ren.domElement,document.getElementById('c').firstChild);
+
+    scene.add(new THREE.AmbientLight(0xd8e2dc,.38));
+    spotLight=new THREE.SpotLight(0xfff8e7,2.4,28,Math.PI/4.2,.45,1.2);
+    scene.add(spotLight);scene.add(spotLight.target);
+
+    const mats={
+        '1':new THREE.MeshStandardMaterial({map:makeTex('#475569','#334155','tile'),roughness:.6}),
+        '2':new THREE.MeshStandardMaterial({map:makeTex('#1e293b','#0f172a','tile'),roughness:.5}),
+        '3':new THREE.MeshStandardMaterial({map:makeTex('#2d6a4f','#1b4332','tile'),roughness:.4}),
+        '4':new THREE.MeshStandardMaterial({map:makeTex('#d8f3dc','#95d5b2','tile'),roughness:.4}),
+        '5':new THREE.MeshStandardMaterial({map:makeTex('#5c4033','#8a3b12','rust'),roughness:.85}),
+        '6':new THREE.MeshStandardMaterial({map:makeTex('#374151','#1f2937','rust'),roughness:.8}),
+        '7':new THREE.MeshStandardMaterial({map:makeTex('#c4af54','#8c7a32','stripe'),roughness:.85}),
+        '0':new THREE.MeshStandardMaterial({map:makeTex('#6e5f32',null,''),roughness:.95}),
+        '8':new THREE.MeshStandardMaterial({map:makeTex('#48cae4','#0096c7','tile'),roughness:.3}),
+        '9':new THREE.MeshStandardMaterial({map:makeTex('#0077b6','#023e8a','tile'),roughness:.15})
+    };
+    const ceilMat=new THREE.MeshStandardMaterial({color:0x5c5849,roughness:.9});
+    const lampMat=new THREE.MeshBasicMaterial({color:0xfffbe6});
+    const wGeo=new THREE.BoxGeometry(CS,WH,CS),fGeo=new THREE.PlaneGeometry(CS,CS),lGeo=new THREE.BoxGeometry(1.1,.08,1.1);
+
+    for(let z=0;z<MAP.length;z++){
+        for(let x=0;x<MAP[z].length;x++){
+            const c=MAP[z][x],isWall='13578'.includes(c);
+            if(isWall){
+                const w=new THREE.Mesh(wGeo,mats[c]);w.position.set(x*CS,WH/2,z*CS);scene.add(w);
+            }else{
+                const fl=new THREE.Mesh(fGeo,mats[c]);fl.rotation.x=-Math.PI/2;fl.position.set(x*CS,0,z*CS);scene.add(fl);
+                const ce=new THREE.Mesh(fGeo,ceilMat);ce.rotation.x=Math.PI/2;ce.position.set(x*CS,WH,z*CS);scene.add(ce);
+                if((x+z)%2===0&&c!=='9'){
+                    const l=new THREE.Mesh(lGeo,lampMat);l.position.set(x*CS,WH-.04,z*CS);scene.add(l);
+                    flickers.push({m:l,safe:z<=4,base:x*7+z*13});
+                }
+            }
+        }
+    }
+
+    const term=new THREE.Group();
+    term.add(new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.1),new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.7})));
+    const scr=new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,.1),new THREE.MeshBasicMaterial({color:0x00b4d8}));scr.position.set(0,.9,-.3);scr.rotation.x=-.2;term.add(scr);
+    term.add(new THREE.PointLight(0x00b4d8,2,8));term.position.set(6*CS,.55,1*CS);scene.add(term);
+
+    riftCore=new THREE.Group();
+    riftCore.add(new THREE.Mesh(new THREE.OctahedronGeometry(.85,1),new THREE.MeshBasicMaterial({color:0xff4d6d,wireframe:true})));
+    riftCore.add(new THREE.Mesh(new THREE.SphereGeometry(.45,12,12),new THREE.MeshBasicMaterial({color:0xffccd5})));
+    riftCore.add(new THREE.PointLight(0xff002b,2.8,11));riftCore.position.set(8*CS,1.7,2*CS);scene.add(riftCore);
+
+    exitDoor=new THREE.Group();
+    exitDoor.add(new THREE.Mesh(new THREE.BoxGeometry(2.4,3.2,.35),new THREE.MeshStandardMaterial({color:0x991b1b,emissive:0x7f1d1d})));
+    exitDoor.add(new THREE.PointLight(0xff4d6d,1.8,7));exitDoor.position.set(11*CS,1.6,.6*CS);scene.add(exitDoor);
+
+    tapeMesh=new THREE.Group();
+    tapeMesh.add(new THREE.Mesh(new THREE.BoxGeometry(.7,.16,.45),new THREE.MeshStandardMaterial({color:0x0f172a,emissive:0x0096c7,emissiveIntensity:.8})));
+    tapeMesh.add(new THREE.PointLight(0x4cc9f0,2.2,9));scene.add(tapeMesh);
+
+    initVhs3D();events();
+}
+
+function initVhs3D(){
+    const cv=document.getElementById('vhs-cv');
+    vhsScene=new THREE.Scene();vhsScene.background=new THREE.Color(0x0c0e12);vhsScene.fog=new THREE.FogExp2(0x0c0e12,.06);
+    vhsCam=new THREE.PerspectiveCamera(65,cv.width/cv.height,.1,50);
+    vhsRen=new THREE.WebGLRenderer({canvas:cv,antialias:false});vhsRen.setSize(cv.width,cv.height);
+    vhsScene.add(new THREE.AmbientLight(0xd8e2dc,.6));
+    const dl=new THREE.PointLight(0xfff3b0,2,25);dl.position.set(0,3.2,0);vhsScene.add(dl);
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({color:0x4a4223}));fl.rotation.x=-Math.PI/2;vhsScene.add(fl);
+    const wl=new THREE.Mesh(new THREE.BoxGeometry(10,3.8,1),new THREE.MeshStandardMaterial({color:0x9e8c42}));wl.position.set(0,1.9,-5);vhsScene.add(wl);
+    const rift=new THREE.Mesh(new THREE.OctahedronGeometry(.9,1),new THREE.MeshBasicMaterial({color:0x4cc9f0,wireframe:true}));rift.position.set(0,1.7,-3.5);vhsScene.add(rift);
+    const m1=buildMonsterMesh('bacteria'),m2=buildMonsterMesh('smiler');vhsScene.add(m1);vhsScene.add(m2);
+    vhsActors={rift,m1,m2,dl};
+}
+
+function openVhsPlayer(idx){
+    if(inv.vhs===0){banner('У вас нет VHS-кассет! Найдите плёнку в коридорах.');return}
+    const tIdx=Math.min(idx,inv.vhs-1),tape=TAPES[tIdx];
+    paused=1;vhsFrame=0;
+    document.getElementById('lab-modal').classList.add('hid');
+    document.getElementById('vhs-title').textContent=tape.title;
+    document.getElementById('vhs-modal').classList.remove('hid');
+    tone(300,'square',.15,.08,1.3);
+    if(vhsAnimId)cancelAnimationFrame(vhsAnimId);
+
+    function loopVhs(){
+        vhsFrame++;
+        const sec=vhsFrame<180?0:(vhsFrame<360?1:2);
+        document.getElementById('vhs-sub').textContent=tape.subs[sec];
+        const t=vhsFrame*.04;
+        vhsActors.rift.rotation.y+=.06;vhsActors.dl.intensity=1.5+Math.sin(vhsFrame*.4)*.7;
+        vhsCam.position.set(Math.sin(t*.4)*2.5,2.5,3.5);vhsCam.lookAt(0,1.5,-2.5);
+        vhsActors.rift.visible=(tIdx===0||tIdx===3);
+        vhsActors.m1.visible=(tIdx===1);vhsActors.m1.position.set(0,0,-3.5+Math.min(5.5,vhsFrame*.014));
+        vhsActors.m2.visible=(tIdx===2);vhsActors.m2.position.set(Math.sin(t*2)*1.2,0,-2.5);
+        if(vhsFrame%45<4)vhsCam.position.x+=(Math.random()-.5)*.25;
+        vhsRen.render(vhsScene,vhsCam);
+        vhsAnimId=requestAnimationFrame(loopVhs);
+    }
+    loopVhs();
+}
+
+function nextStepBFS(sx,sz,tx,tz){
+    if(sx===tx&&sz===tz)return{x:tx,z:tz};
+    const q=[[sx,sz]],vis=new Set([`${sx},${sz}`]),par=new Map();
+    while(q.length){
+        const[cx,cz]=q.shift();
+        if(cx===tx&&cz===tz){
+            let cur=`${tx},${tz}`;
+            while(par.get(cur)!==`${sx},${sz}`)cur=par.get(cur);
+            const[nx,nz]=cur.split(',').map(Number);return{x:nx,z:nz};
+        }
+        for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){
+            const nx=cx+dx,nz=cz+dz,k=`${nx},${nz}`;
+            if(nz>=0&&nz<MAP.length&&nx>=0&&nx<MAP[0].length&&!'13578'.includes(MAP[nz][nx])&&!vis.has(k)){
+                vis.add(k);par.set(k,`${cx},${cz}`);q.push([nx,nz]);
+            }
+        }
+    }
+    return{x:tx,z:tz};
+}
+
+function updateQuests(){
+    const q=[
+        {t:`Починить щитки комплекса (${relaysFixed}/3)`,d:relaysFixed>=3},
+        {t:`Изучить образцы аномалии (${analyzed}/3)`,d:analyzed>=3},
+        {t:`Найти Ключ-карту на Складе`,d:inv.key},
+        {t:`Собрать VHS-кассеты (${inv.vhs}/4)`,d:inv.vhs>=4},
+        {t:`Закрыть Разлом на Терминале`,d:riftClosed},
+        {t:`Эвакуироваться через Гермошлюз`,d:false}
+    ];
+    document.getElementById('q-list').innerHTML=q.map(x=>`<div class="qi ${x.d?'done':''}"><span class="chk">${x.d?'[✓]':'[ ]'}</span><span>${x.t}</span></div>`).join('');
+    document.getElementById('i-smp').textContent=inv.smp;
+    document.getElementById('i-reg').textContent=inv.reg;
+    document.getElementById('i-bat').textContent=inv.bat;
+    document.getElementById('i-met').textContent=inv.met;
+    document.getElementById('i-key').textContent=inv.key?'ДА':'Нет';
+    document.getElementById('i-vhs').textContent=`${inv.vhs}/4`;
+    document.getElementById('l-reg').textContent=inv.reg;
+    document.getElementById('l-smp').textContent=inv.smp;
+    document.getElementById('l-anl').textContent=`${analyzed}/3`;
+    document.getElementById('l-met').textContent=inv.met;
+}
+
+// Управление Админ-режимом (включение по коду, переключение в обычный режим, телепорт всех вещей)
+function setAdmin(state){
+    adminMode=state;
+    document.getElementById('adm-bar').classList.toggle('hid',!state);
+    document.getElementById('b-adm').classList.toggle('hid',state);
+    if(state){
+        adminFly=true;
+        document.getElementById('a-fly').textContent='Полёт/Noclip: ВКЛ';
+        tone(780,'triangle',.35,.15,1.4);flash('rgba(199,125,255,.45)');
+        banner('★ АДМИН-РЕЖИМ АКТИВИРОВАН! Бессмертие и полёт сквозь стены включены (Пробел/Shift — высота).');
+    }else{
+        adminFly=false;pos.y=1.65;
+        // Возврат в ближайшую проходимую клетку, если выключили админку внутри стены
+        if(!canMove(pos.x,pos.z))pos.set(8*CS,1.65,2*CS);
+        tone(340,'sine',.2,.12,.8);
+        banner('Вы переключились в обычный режим выживания.');
+    }
+}
+
+function teleportAllLoot(){
+    if(!adminMode)return;
+    // Телепортируем все предметы с пола, содержимое ящиков и все оставшиеся VHS-кассеты к игроку!
+    items.forEach(it=>{scene.remove(it.m);if(it.type==='smp')inv.smp++;else if(it.type==='reg')inv.reg++;else if(it.type==='bat')inv.bat++;else inv.met++});
+    items=[];
+    crates.forEach(cr=>{if(!cr.opened){cr.opened=true;cr.m.scale.y=.45;if(cr.loot==='key')inv.key=true;else if(cr.loot==='met')inv.met+=2;else if(cr.loot==='bat')inv.bat++;else inv.reg++}});
+    if(inv.vhs<TAPES.length){inv.vhs=TAPES.length;tapeMesh.visible=false}
+    sanity=100;battery=100;flOn=1;spotLight.visible=true;
+    updateQuests();tone(880,'triangle',.3,.16,1.5);flash('rgba(199,125,255,.5)');
+    banner('★ Все предметы, Ключ-карта и все 4 VHS-кассеты телепортированы к вам в инвентарь!');
+}
+
+function spawnWorld(){
+    [...items,...relays,...crates,...monsters].forEach(o=>scene.remove(o.m||o.g));
+    items=[];relays=[];crates=[];monsters=[];
+
+    [[2,3],[3,9],[10,12]].forEach(([gx,gz])=>{
+        const g=new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,.35),new THREE.MeshStandardMaterial({color:0x334155,metalness:.6})));
+        const ind=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xff002b}));ind.position.set(0,.25,.2);g.add(ind);
+        const pl=new THREE.PointLight(0xff002b,1.6,6);g.add(pl);
+        g.position.set(gx*CS,1.4,gz*CS);scene.add(g);relays.push({m:g,ind,pl,fixed:false});
+    });
+
+    [[15,2,'key'],[14,1,'met'],[15,3,'bat'],[1,2,'reg']].forEach(([gx,gz,loot])=>{
+        const m=new THREE.Mesh(new THREE.BoxGeometry(.9,.8,.9),new THREE.MeshStandardMaterial({color:loot==='key'?0x991b1b:0x78350f,roughness:.7}));
+        m.position.set(gx*CS,.4,gz*CS);scene.add(m);crates.push({m,loot,opened:false});
+    });
+
+    const spawns=[
+        [5,7,'smp'],[11,9,'smp'],[7,12,'smp'],[13,13,'smp'],
+        [3,5,'reg'],[13,5,'reg'],[3,13,'reg'],[2,1,'reg'],
+        [9,5,'bat'],[5,11,'bat'],[11,15,'bat'],
+        [13,9,'met'],[5,15,'met'],[14,3,'met']
+    ];
+    const cols={smp:0xff4d6d,reg:0x4cc9f0,bat:0xffd166,met:0x94a3b8};
+    spawns.forEach(([gx,gz,type])=>{
+        const geo=type==='smp'?new THREE.OctahedronGeometry(.27,0):new THREE.CylinderGeometry(.13,.15,.42,10);
+        const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:cols[type],emissive:cols[type],emissiveIntensity:.65}));
+        m.position.set(gx*CS,.9,gz*CS);scene.add(m);items.push({m,type});
+    });
+
+    monsters=[
+        {type:'bacteria',g:buildMonsterMesh('bacteria'),spd:4.2,stun:0,home:[7,15]},
+        {type:'smiler',g:buildMonsterMesh('smiler'),spd:4.6,stun:0,home:[8,12]},
+        {type:'skinstealer',g:buildMonsterMesh('skinstealer'),spd:4.4,stun:0,home:[15,11]}
+    ];
+    monsters.forEach(mo=>{mo.g.position.set(mo.home[0]*CS,0,mo.home[1]*CS);scene.add(mo.g)});
+
+    tapeMesh.visible=true;tapeMesh.position.set(TAPES[0].x*CS,1.1,TAPES[0].z*CS);
+}
+
+function useEmp(){
+    if(inv.emp<=0){banner('Нет зарядов ЭМИ! Скрафтите их из 2 Металла на Терминале Лаборатории.');return}
+    inv.emp--;updateQuests();
+    flash('rgba(102,252,241,.55)');tone(880,'sawtooth',.45,.18,.2);shake=.08;
+    let hit=0;
+    monsters.forEach(mo=>{if(pos.distanceTo(mo.g.position)<14){mo.stun=8;hit++}});
+    banner(hit?`ЭМИ-импульс оглушил сущностей (${hit}) на 8 секунд!`:'ЭМИ-импульс разряжен, но рядом никого не было.');
+}
+
+function runLabTask(barId,dur,onDone){
+    if(busyTask)return;busyTask=true;
+    const bar=document.getElementById(barId);let p=0;
+    const iv=setInterval(()=>{
+        p+=100/(dur/50);bar.style.width=Math.min(100,p)+'%';
+        if(p>=100){clearInterval(iv);bar.style.width='0%';busyTask=false;onDone();updateQuests()}
+    },50);
+}
+
+function interact(){
+    if(!act||paused||!nearObj)return;
+    if(nearObj.type==='term'){paused=1;document.getElementById('lab-modal').classList.remove('hid');updateQuests()}
+    else if(nearObj.type==='relay'&&!nearObj.ref.fixed){
+        nearObj.ref.fixed=true;relaysFixed++;
+        nearObj.ref.ind.material.color.setHex(0x52b788);nearObj.ref.pl.color.setHex(0x52b788);
+        tone(520,'triangle',.3,.14,1.3);flash('rgba(82,183,136,.35)');
+        banner(`Щиток починен (${relaysFixed}/3)!`);updateQuests();
+    }else if(nearObj.type==='crate'&&!nearObj.ref.opened){
+        nearObj.ref.opened=true;nearObj.ref.m.scale.y=.45;
+        const l=nearObj.ref.loot;
+        if(l==='key'){inv.key=true;banner('В ящике найдена КЛЮЧ-КАРТА ДОСТУПА!')}
+        else if(l==='met'){inv.met+=2;banner('Найдено 2 ед. Металлолома для крафта ЭМИ!')}
+        else if(l==='bat'){inv.bat++;banner('Найдена запасная Батарея для фонаря [R]!')}
+        else{inv.reg++;banner('Найдена мед. ампула с Реагентом!')}
+        tone(600,'triangle',.25,.13,1.2);updateQuests();
+    }else if(nearObj.type==='exit'){
+        if(riftClosed)over(true,'Вы закрыли Разлом, пережили кошмар и эвакуировались из комплекса «Хронос»!');
+        else banner('Гермошлюз заблокирован! Сначала закройте Разлом на Терминале Лаборатории.');
+    }
+}
+
+function canMove(nx,nz){
+    if(adminMode&&adminFly)return true;
+    const r=.5,pts=[[nx-r,nz-r],[nx+r,nz-r],[nx-r,nz+r],[nx+r,nz+r]];
+    for(const[px,pz]of pts){
+        const gx=Math.round(px/CS),gz=Math.round(pz/CS);
+        if(gz<0||gz>=MAP.length||gx<0||gx>=MAP[0].length||'13578'.includes(MAP[gz][gx]))return false;
+    }
+    return true;
+}
+
+function reset(){
+    initAudio();pos.set(8*CS,1.65,2*CS);yaw=Math.PI;pit=0;sanity=100;battery=100;flOn=1;spotLight.visible=true;
+    inv={smp:0,reg:1,bat:1,met:0,key:false,vhs:0,emp:0};analyzed=0;relaysFixed=0;riftClosed=false;paused=0;
+    riftCore.visible=true;exitDoor.children[0].material.color.setHex(0x991b1b);exitDoor.children[1].color.setHex(0xff4d6d);
+    document.getElementById('ov').classList.add('hid');document.getElementById('lab-modal').classList.add('hid');document.getElementById('vhs-modal').classList.add('hid');
+    spawnWorld();updateQuests();banner('Смена началась. Осмотрите Лабораторию, Склад (справа) и Медблок (слева)!');
+    act=1;playAmbience();
+}
+
+function over(win,msg){
+    act=0;document.getElementById('m-warn').classList.add('hid');
+    if(win)tone(540,'triangle',.5,.15,1.4);
+    else{document.getElementById('scare').style.opacity='1';setTimeout(()=>document.getElementById('scare').style.opacity='0',180);tone(85,'sawtooth',.7,.2,.3)}
+    const mt=document.getElementById('mt'),md=document.getElementById('md'),bg=document.getElementById('b-go');
+    if(mt)mt.textContent=win?'ЭВАКУАЦИЯ ЗАВЕРШЕНА!':'КОМПЛЕКС ПОГЛОТИЛ ВАС!';
+    if(md)md.textContent=msg;if(bg)bg.textContent='Новая смена';
+    document.getElementById('ov').classList.remove('hid');
+}
+
+function drawRadar(){
+    const cv=document.getElementById('radar'),ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,86,86);
+    ctx.strokeStyle='rgba(102,252,241,0.22)';ctx.beginPath();ctx.arc(43,43,30,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=adminMode?'#e0aaff':'#66fcf1';ctx.beginPath();ctx.arc(43,43,3,0,Math.PI*2);ctx.fill();
+    const plot=(wx,wz,col)=>{
+        const dx=wx-pos.x,dz=wz-pos.z;
+        const rx=dx*Math.cos(-yaw)-dz*Math.sin(-yaw),rz=dx*Math.sin(-yaw)+dz*Math.cos(-yaw);
+        const dist=Math.hypot(rx,rz),sc=Math.min(dist,38)/38*37,ang=Math.atan2(rz,rx);
+        ctx.fillStyle=col;ctx.beginPath();ctx.arc(43+Math.cos(ang)*sc,43+Math.sin(ang)*sc,3,0,Math.PI*2);ctx.fill();
+    };
+    if(tapeMesh.visible)plot(tapeMesh.position.x,tapeMesh.position.z,'#4cc9f0');
+    monsters.forEach(m=>plot(m.g.position.x,m.g.position.z,m.stun>0?'#ffd166':'#ff002b'));
+}
+
+function banner(t){document.getElementById('banner').textContent=t}
+function flash(c){const f=document.getElementById('flash');f.style.background=`radial-gradient(circle,transparent 40%,${c} 100%)`;f.style.opacity='1';setTimeout(()=>f.style.opacity='0',220)}
+
+function events(){
+    addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+    const km={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',Space:'up',ShiftLeft:'dn',ShiftRight:'dn'};
+    addEventListener('keydown',e=>{
+        if(document.activeElement===document.getElementById('adm-inp')){if(e.code==='Enter')document.getElementById('adm-ok').click();return}
+        if(km[e.code])keys[km[e.code]]=1;
+        if(e.code==='KeyE')interact();
+        if(e.code==='KeyQ')useEmp();
+        if(e.code==='KeyF'){if(battery>0||adminMode){flOn=!flOn;spotLight.visible=flOn;tone(400,'sine',.08,.06)}}
+        if(e.code==='KeyR'){if(inv.bat>0){inv.bat--;battery=100;flOn=1;spotLight.visible=true;updateQuests();tone(620,'sine',.2,.1,1.3);banner('Батарея фонаря заменена (100%)!')}else banner('Нет запасных батарей!')}
+        if(e.code==='KeyV'){if(!document.getElementById('vhs-modal').classList.contains('hid')){paused=0;cancelAnimationFrame(vhsAnimId);document.getElementById('vhs-modal').classList.add('hid')}else openVhsPlayer(inv.vhs-1)}
+    });
+    addEventListener('keyup',e=>{if(km[e.code])keys[km[e.code]]=0});
+    const d=ren.domElement,sd=(x,y)=>{drag=1;pm={x,y}},md=(x,y,s)=>{if(drag&&act&&!paused){yaw-=(x-pm.x)*s;pit=Math.max(-1.1,Math.min(1.1,pit-(y-pm.y)*s));pm={x,y}}};
+    d.addEventListener('mousedown',e=>sd(e.clientX,e.clientY));addEventListener('mouseup',()=>drag=0);addEventListener('mousemove',e=>md(e.clientX,e.clientY,.005));
+    d.addEventListener('touchstart',e=>{if(e.touches.length===1)sd(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+    d.addEventListener('touchmove',e=>{if(e.touches.length===1)md(e.touches[0].clientX,e.touches[0].clientY,.006)},{passive:true});
+    d.addEventListener('touchend',()=>drag=0);
+    [['tu','w'],['td','s'],['tlb','a'],['tr','d']].forEach(([id,k])=>{const b=document.getElementById(id);b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=1});b.addEventListener('touchend',e=>{e.preventDefault();keys[k]=0});b.addEventListener('mousedown',()=>keys[k]=1);['mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
+
+    document.getElementById('b-go').addEventListener('click',reset);document.getElementById('b-rst').addEventListener('click',reset);
+    document.getElementById('b-fl').addEventListener('click',()=>{if(battery>0||adminMode){flOn=!flOn;spotLight.visible=flOn}});
+    document.getElementById('b-imp').addEventListener('click',useEmp);document.getElementById('m-imp').addEventListener('click',useEmp);
+    document.getElementById('b-vhs').addEventListener('click',()=>openVhsPlayer(inv.vhs-1));
+    document.getElementById('m-vhs').addEventListener('click',()=>openVhsPlayer(inv.vhs-1));
+    document.getElementById('m-act').addEventListener('click',interact);
+    document.getElementById('prompt').addEventListener('click',interact);
+    document.getElementById('vhs-close').addEventListener('click',()=>{paused=0;cancelAnimationFrame(vhsAnimId);document.getElementById('vhs-modal').classList.add('hid')});
+    document.getElementById('lab-close').addEventListener('click',()=>{if(!busyTask){paused=0;document.getElementById('lab-modal').classList.add('hid')}});
+
+    // Кнопки Админ-режима
+    document.getElementById('b-adm').addEventListener('click',()=>{paused=1;document.getElementById('adm-inp').value='';document.getElementById('adm-modal').classList.remove('hid');document.getElementById('adm-inp').focus()});
+    document.getElementById('adm-cancel').addEventListener('click',()=>{paused=0;document.getElementById('adm-modal').classList.add('hid')});
+    document.getElementById('adm-ok').addEventListener('click',()=>{
+        if(document.getElementById('adm-inp').value.trim().toUpperCase()===ADMIN_CODE){
+            paused=0;document.getElementById('adm-modal').classList.add('hid');setAdmin(true);
+        }else{tone(120,'sawtooth',.25,.15,.6);banner('Неверный секретный код доступа!')}
+    });
+    document.getElementById('a-fly').addEventListener('click',()=>{
+        adminFly=!adminFly;if(!adminFly)pos.y=1.65;
+        document.getElementById('a-fly').textContent=`Полёт/Noclip: ${adminFly?'ВКЛ':'ВЫКЛ'}`;
+    });
+    document.getElementById('a-tp').addEventListener('click',teleportAllLoot);
+    document.getElementById('a-off').addEventListener('click',()=>setAdmin(false));
+
+    document.getElementById('act-brew').addEventListener('click',()=>{
+        if(inv.reg<=0){banner('Нет реагентов!');return}
+        runLabTask('pb-brew',1100,()=>{inv.reg--;sanity=Math.min(100,sanity+55);tone(640,'sine',.3,.14,1.3);banner('Миндальная вода выпита (+55% рассудка)!')});
+    });
+    document.getElementById('act-scan').addEventListener('click',()=>{
+        if(inv.smp<=0){banner('Нет образцов аномалии!');return}
+        runLabTask('pb-scan',1400,()=>{inv.smp--;analyzed++;tone(560,'triangle',.3,.14,1.2);banner(`Образец изучен (${analyzed}/3)!`)});
+    });
+    document.getElementById('act-emp').addEventListener('click',()=>{
+        if(inv.met<2){banner('Нужно 2 единицы Металлолома!');return}
+        inv.met-=2;inv.emp++;updateQuests();tone(720,'square',.2,.12,1.3);banner(`Заряд ЭМИ-отпугивателя создан (в инвентаре: ${inv.emp})! Жмите [Q] в бою.`);
+    });
+    document.getElementById('act-vhs').addEventListener('click',()=>openVhsPlayer(inv.vhs-1));
+    document.getElementById('act-stab').addEventListener('click',()=>{
+        if(relaysFixed<3||analyzed<3||inv.vhs<4||!inv.key){banner('Нужно: 3 щитка, 3 образца, 4 кассеты и Ключ-карта со Склада!');return}
+        runLabTask('pb-scan',1600,()=>{
+            riftClosed=true;riftCore.visible=false;
+            exitDoor.children[0].material.color.setHex(0x52b788);exitDoor.children[1].color.setHex(0x52b788);
+            paused=0;document.getElementById('lab-modal').classList.add('hid');
+            tone(700,'triangle',.5,.16,1.4);flash('rgba(82,183,136,.45)');
+            banner('РАЗЛОМ ЗАКРЫТ! Бегите к зелёному Гермошлюзу (11, 1)!');
+        });
+    });
+}
+
+const clk=new THREE.Clock();
+function anim(){
+    requestAnimationFrame(anim);
+    const dt=Math.min(clk.getDelta(),.1),el=clk.elapsedTime;
+
+    if(tapeMesh.visible){tapeMesh.rotation.y+=2.4*dt;tapeMesh.position.y=1.1+Math.sin(el*4)*.1}
+    if(riftCore.visible){riftCore.rotation.y+=2*dt;riftCore.rotation.x+=1.5*dt}
+    items.forEach((it,i)=>{it.m.rotation.y+=2*dt;it.m.position.y=.9+Math.sin(el*3.5+i)*.08});
+    flickers.forEach(f=>{f.m.visible=f.safe?true:(relaysFixed>=3?Math.sin(el*12+f.base)>-.9:Math.sin(el*22+f.base)>-.35)});
+
+    if(act&&!paused){
+        if((musicTmr-=dt)<=0){playAmbience();musicTmr=1.85}
+
+        const gx=Math.max(0,Math.min(MAP[0].length-1,Math.round(pos.x/CS)));
+        const gz=Math.max(0,Math.min(MAP.length-1,Math.round(pos.z/CS)));
+        const zone=gz<=4?(gx<=4?'МЕДБЛОК':(gx>=12?'СКЛАД':'ЛАБОРАТОРИЯ')):(gz>=10&&gx>=6&&gx<=10?'БАССЕЙНЫ (POOLROOMS)':'ЗАКУЛИСЬЕ');
+        document.getElementById('zone-lbl').textContent=adminMode?`${zone} [GOD]`:zone;
+
+        // Батарея фонаря (в Админ-режиме бесконечная)
+        if(flOn&&!adminMode){
+            battery=Math.max(0,battery-1.4*dt);
+            if(battery<=0){flOn=0;spotLight.visible=false;banner('Батарея фонаря села! Нажмите [R], чтобы вставить новую.')}
+        }else if(adminMode)battery=100;
+        document.getElementById('bat-fill').style.width=`${battery}%`;
+        document.getElementById('bat-val').textContent=`${Math.ceil(battery)}%`;
+
+        // Движение + полёт в Админ-режиме
+        const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rgt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+        let md=new THREE.Vector3();
+        if(keys.w)md.add(fwd);if(keys.s)md.sub(fwd);if(keys.d)md.add(rgt);if(keys.a)md.sub(rgt);
+        const curSpd=(adminMode&&adminFly)?SPD*1.85:SPD;
+        if(md.lengthSq()>0){
+            md.normalize();
+            const nx=pos.x+md.x*curSpd*dt,nz=pos.z+md.z*curSpd*dt;
+            if(canMove(nx,pos.z))pos.x=nx;if(canMove(pos.x,nz))pos.z=nz;
+            if(!(adminMode&&adminFly))pos.y=1.65+Math.sin(el*13)*.045;
+        }
+        if(adminMode&&adminFly){
+            if(keys.up)pos.y=Math.min(18,pos.y+curSpd*dt);
+            if(keys.dn)pos.y=Math.max(.5,pos.y-curSpd*dt);
+        }
+
+        const inSafe=gz<=4||adminMode;
+        const lookDir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pit,yaw,0,'YXZ'));
+        let minDist=99;
+
+        monsters.forEach(mo=>{
+            if(mo.stun>0){mo.stun-=dt;mo.g.rotation.y+=8*dt;return}
+            const dist=pos.distanceTo(mo.g.position);minDist=Math.min(minDist,dist);
+            const mgx=Math.round(mo.g.position.x/CS),mgz=Math.round(mo.g.position.z/CS);
+            const toM=mo.g.position.clone().sub(pos).normalize();
+            const litByFlash=flOn&&mo.type==='smiler'&&dist<13&&lookDir.dot(toM)>.85;
+
+            const tx=inSafe?mo.home[0]:(litByFlash?mo.home[0]:gx);
+            const tz=inSafe?mo.home[1]:(litByFlash?mo.home[1]:gz);
+            const nxt=nextStepBFS(mgx,mgz,tx,tz);
+            const dir=new THREE.Vector3(nxt.x*CS,0,nxt.z*CS).sub(mo.g.position);dir.y=0;
+            if(dir.length()>.05){
+                dir.normalize();
+                const sp=(litByFlash?mo.spd*1.4:mo.spd)+inv.vhs*.15;
+                mo.g.position.x+=dir.x*sp*dt;mo.g.position.z+=dir.z*sp*dt;
+            }
+            mo.g.lookAt(pos.x,0,pos.z);
+            if(!inSafe&&dist<1.25)over(false,`Вас настигла сущность (${mo.type==='bacteria'?'Бактерия':(mo.type==='smiler'?'Улыбающийся':'Кожекрад')})!`);
+        });
+
+        // Рассудок (в Админ-режиме всегда 100%)
+        if(adminMode)sanity=100;
+        else{
+            const drain=inSafe?-.7:(minDist<10?4.2:(flOn?1.4:3.0));
+            sanity=Math.max(0,Math.min(100,sanity-drain*dt));
+            if(sanity<=0)over(false,'Ваш рассудок не выдержал ужаса! Синтезируйте Миндальную воду в Лаборатории.');
+        }
+        const sf=document.getElementById('san-fill');
+        sf.style.width=`${sanity}%`;sf.classList.toggle('low',sanity<30);
+        document.getElementById('san-val').textContent=`${Math.ceil(sanity)}%`;
+
+        const warn=document.getElementById('m-warn');
+        if(!inSafe&&minDist<10){warn.classList.remove('hid');shake=Math.max(shake,(10-minDist)*.007)}
+        else warn.classList.add('hid');
+
+        for(let i=items.length-1;i>=0;i--){
+            if(pos.distanceTo(items[i].m.position)<1.6){
+                const tp=items[i].type;scene.remove(items[i].m);items.splice(i,1);
+                if(tp==='smp'){inv.smp++;banner('Найден образец аномалии!')}
+                else if(tp==='reg'){inv.reg++;banner('Найден реагент для Миндальной воды!')}
+                else if(tp==='bat'){inv.bat++;banner('Найдена батарея для фонаря [R]!')}
+                else{inv.met++;banner('Найден металлолом для крафта ЭМИ!')}
+                tone(550,'sine',.2,.12,1.2);updateQuests();
+            }
+        }
+
+        if(tapeMesh.visible&&pos.distanceTo(tapeMesh.position)<1.7){
+            inv.vhs++;flash('rgba(76,201,240,.45)');tone(600,'triangle',.3,.15,1.3);
+            if(inv.vhs<TAPES.length)tapeMesh.position.set(TAPES[inv.vhs].x*CS,1.1,TAPES[inv.vhs].z*CS);
+            else tapeMesh.visible=false;
+            updateQuests();openVhsPlayer(inv.vhs-1);
+        }
+
+        nearObj=null;
+        if(pos.distanceTo(new THREE.Vector3(6*CS,pos.y,1*CS))<2.8)nearObj={type:'term',txt:'[E] Рабочая станция Лаборатории'};
+        else if(pos.distanceTo(new THREE.Vector3(11*CS,pos.y,.6*CS))<2.8)nearObj={type:'exit',txt:'[E] Гермошлюз Выхода'};
+        else{
+            for(const r of relays)if(!r.fixed&&Math.hypot(pos.x-r.m.position.x,pos.z-r.m.position.z)<2.5){nearObj={type:'relay',ref:r,txt:'[E] Починить электрощиток'};break}
+            if(!nearObj)for(const cr of crates)if(!cr.opened&&Math.hypot(pos.x-cr.m.position.x,pos.z-cr.m.position.z)<2.5){nearObj={type:'crate',ref:cr,txt:'[E] Обыскать ящик'};break}
+        }
+        const pr=document.getElementById('prompt');
+        if(nearObj){pr.textContent=nearObj.txt;pr.classList.remove('hid')}else pr.classList.add('hid');
+
+        drawRadar();
+    }
+
+    cam.position.copy(pos);
+    if(shake>.001){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake*=.88}
+    const targetFov=(act&&sanity<30)?72+Math.sin(el*10)*5:72;
+    cam.fov=THREE.MathUtils.lerp(cam.fov,targetFov,6*dt);cam.updateProjectionMatrix();
+    cam.rotation.order='YXZ';cam.rotation.y=yaw;cam.rotation.x=pit;
+
+    spotLight.position.copy(pos);
+    const ld=new THREE.Vector3(0,0,-1).applyEuler(cam.rotation);
+    spotLight.target.position.copy(pos).add(ld.multiplyScalar(10));
+    ren.render(scene,cam);
+}
+onload=()=>{init();anim()};
+</script>
+</body>
+</html>
